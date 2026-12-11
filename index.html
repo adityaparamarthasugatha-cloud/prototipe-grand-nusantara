@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Nusantara Hotel — SIH (Prototipe Uji Login & RBAC)</title>
+<style>
+:root{--navy:#0f2a43;--navy2:#16385a;--teal:#0e9f9a;--teal-d:#0b7f7b;--gold:#c9a24a;--bg:#f3f6f9;--card:#fff;--text:#1b2a3a;--muted:#6b7a8c;--line:#e3e9ef;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--err:#b91c1c;--errbg:#fee2e2;--info:#1d4ed8;--infobg:#dbeafe;--gray:#475569;--graybg:#e2e8f0;--radius:14px;--shadow:0 6px 24px rgba(15,42,67,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+h1,h2,h3{line-height:1.25}
+
+/* ---------- Buttons & forms ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:9px 16px;font-weight:600;background:var(--teal);color:#fff;transition:.15s}
+.btn:hover{background:var(--teal-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.sec:hover{background:#f1f5f9}
+.btn.danger{background:var(--err)}
+.btn.danger:hover{background:#991b1b}
+.btn.gold{background:var(--gold);color:#241b05}
+.btn.sm{padding:5px 11px;font-size:13px;border-radius:8px}
+.btn.block{width:100%;padding:12px}
+label.lb{display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:#334155}
+.inp{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;outline:none;transition:.15s}
+.inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,159,154,.18)}
+.inp.invalid{border-color:var(--err);box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+textarea.inp{resize:vertical;min-height:84px}
+.field{margin-bottom:14px}
+.row{display:grid;gap:12px}
+.row.c2{grid-template-columns:repeat(2,1fr)}
+.row.c3{grid-template-columns:repeat(3,1fr)}
+.row.c4{grid-template-columns:repeat(4,1fr)}
+.errtxt{color:var(--err);font-size:13px;margin-top:6px}
+
+/* ---------- Badges / alerts ---------- */
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)}
+.b-warn{background:var(--warnbg);color:var(--warn)}
+.b-err{background:var(--errbg);color:var(--err)}
+.b-info{background:var(--infobg);color:var(--info)}
+.b-gray{background:var(--graybg);color:var(--gray)}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:11px 14px;font-size:14px;margin-bottom:14px;border:1px solid}
+.alert.warn{background:var(--warnbg);border-color:#fcd34d;color:#78350f}
+.alert.err{background:var(--errbg);border-color:#fca5a5;color:#7f1d1d}
+.alert.ok{background:var(--okbg);border-color:#86efac;color:#14532d}
+.alert.info{background:var(--infobg);border-color:#93c5fd;color:#1e3a8a}
+
+/* ---------- Login ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.hero{background:radial-gradient(1200px 600px at 10% 0%,#1f5a85 0%,transparent 60%),linear-gradient(160deg,var(--navy),#0a1d30);color:#fff;padding:56px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-120px;bottom:-120px;width:420px;height:420px;border-radius:50%;border:60px solid rgba(201,162,74,.12)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.3px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#e9cf8b);display:grid;place-items:center;font-size:22px;color:#2a1f05}
+.hero h2{font-size:34px;margin:0 0 12px;max-width:480px}
+.hero p{color:#c3d3e3;max-width:460px}
+.hero ul{list-style:none;margin-top:24px;display:grid;gap:10px;color:#dbe7f3;font-size:14px}
+.hero li:before{content:"✓";color:var(--gold);font-weight:800;margin-right:8px}
+.formside{display:flex;align-items:center;justify-content:center;padding:32px 20px;background:#fff}
+.formbox{width:100%;max-width:440px}
+.formbox h1{font-size:26px;margin-bottom:4px}
+.formbox .sub{color:var(--muted);margin-bottom:20px}
+.pwwrap{position:relative}
+.pwwrap .inp{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
+.eye:hover{background:#f1f5f9;color:var(--navy)}
+.demo-title{margin:26px 0 10px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+.demo-title:after{content:"";flex:1;height:1px;background:var(--line)}
+.demos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo{text-align:left;background:#f8fafc;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;transition:.15s;border-left:4px solid var(--c)}
+.demo:hover{background:#fff;box-shadow:var(--shadow);transform:translateY(-1px)}
+.demo b{display:block;font-size:14px}
+.demo code{display:block;font-size:12px;color:#334155;word-break:break-all}
+.demo small{color:var(--muted);font-size:11px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px dashed #94a3b8;background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;color:#475569}
+.chip:hover{background:#f1f5f9}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#cfdbe8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .brand{color:#fff;padding:20px 20px 14px;font-size:17px}
+.usercard{margin:6px 14px 10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.07);border-left:4px solid var(--c)}
+.usercard small{display:block;color:#9fb4c9;font-size:12px}
+.usercard b{color:#fff}
+.menu{padding:6px 10px;display:grid;gap:3px}
+.menu .sect{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#7f97b0;padding:10px 10px 4px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#cfdbe8;padding:10px 12px;border-radius:10px;font-size:14px}
+.mi:hover{background:rgba(255,255,255,.08)}
+.mi.active{background:var(--teal);color:#fff;font-weight:700}
+.mi .fr{margin-left:auto;font-size:10px;background:rgba(255,255,255,.15);padding:1px 7px;border-radius:999px}
+.testbox{margin:14px;padding:12px;border-radius:12px;background:rgba(220,38,38,.12);border:1px dashed rgba(252,165,165,.6)}
+.testbox h4{color:#fecaca;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.testbox select{width:100%;margin:6px 0;border-radius:8px;border:0;padding:7px;font-size:12px;background:#fff;color:#1b2a3a}
+.testbox p{font-size:11px;color:#fca5a5;margin-top:6px}
+.side .spacer{flex:1}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:18px}
+.top .ttl{font-weight:700;color:var(--navy);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rolebadge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);border:1.5px solid var(--c)}
+.rolebadge:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.content{padding:26px;max-width:1180px;width:100%}
+.phead{margin-bottom:20px}
+.phead h1{font-size:24px;color:var(--navy)}
+.phead p{color:var(--muted);margin-top:3px}
+.frtag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--navy);color:#fff;padding:2px 9px;border-radius:6px;margin-bottom:6px}
+
+/* ---------- Cards, tables ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h3{font-size:16px;margin-bottom:12px;color:var(--navy)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th{background:#f1f5f9;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#475569;padding:10px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+tr.hl td{background:#fffbeb}
+td.num,th.num{text-align:right}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.kpi small{color:var(--muted);font-weight:600}
+.kpi b{display:block;font-size:26px;color:var(--navy);margin-top:2px}
+.kpi span{font-size:12px;color:var(--muted)}
+.fcard{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:.15s}
+.fcard:hover{transform:translateY(-2px);border-color:var(--teal)}
+.fcard .ic{font-size:26px}
+.fcard small{color:var(--muted)}
+.roomcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.roomcard .pr{font-weight:800;color:var(--navy);font-size:17px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.room{border-radius:12px;padding:14px;border:2px solid;display:flex;flex-direction:column;gap:4px}
+.room b{font-size:22px}
+.room small{color:inherit;opacity:.8}
+.room.Kosong{background:#f0fdf4;border-color:#86efac;color:#14532d}
+.room.Terisi{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}
+.room.Dibersihkan{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);font-weight:700}
+.live:before{content:"";width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-weight:600}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stepper{display:inline-flex;align-items:center;gap:8px}
+.stepper button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:12px;height:200px;padding:10px 4px 0;border-bottom:2px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar i{display:block;width:100%;max-width:56px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--teal),#0b6f6c)}
+.bar i.today{background:linear-gradient(180deg,var(--gold),#a47f2a)}
+.bar em{font-style:normal;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--navy)}
+.barlbl{display:flex;gap:12px;padding:6px 4px;font-size:12px;color:var(--muted)}
+.barlbl span{flex:1;text-align:center}
+.check{display:flex;align-items:center;gap:8px;font-size:14px}
+
+/* ---------- 403 ---------- */
+.denied{text-align:center;padding:44px 20px;border-top:5px solid var(--err)}
+.denied .code{font-size:84px;font-weight:900;color:var(--err);line-height:1}
+.denied h2{font-size:26px;margin:6px 0}
+.denied p.lead{font-size:16px;color:#7f1d1d;margin-bottom:18px}
+.kv{max-width:460px;margin:0 auto 20px;text-align:left;background:#fff7f7;border:1px solid #fecaca;border-radius:12px;padding:12px 16px;font-size:14px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.kv span{color:var(--muted)}
+
+/* ---------- Toast & Modal ---------- */
+.toasts{position:fixed;right:18px;top:18px;display:grid;gap:10px;z-index:100;max-width:380px}
+.toast{background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);border-left:5px solid var(--teal);font-size:14px;animation:in .25s}
+.toast.err{border-color:#ef4444}.toast.warn{border-color:#f59e0b}.toast.ok{border-color:#22c55e}
+@keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px;z-index:90}
+.modal{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.inv h2{color:var(--navy);margin-bottom:2px}
+.inv .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 14px;font-size:14px;color:#475569}
+.inv .tot td{font-weight:800;font-size:16px;background:#f1f5f9}
+.overlay{display:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:980px){
+  .login{grid-template-columns:1fr}
+  .hero{padding:28px 24px;gap:18px}
+  .hero h2{font-size:24px}.hero ul{display:none}
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:272px;z-index:60;transform:translateX(-100%);transition:.25s}
+  .side.open{transform:none}
+  .overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+  .burger{display:block}
+  .g3,.g4,.row.c4{grid-template-columns:repeat(2,1fr)}
+  .content{padding:16px}.top{padding:10px 14px}
+}
+@media(max-width:600px){
+  .g2,.g3,.g4,.row.c2,.row.c3,.row.c4,.demos{grid-template-columns:1fr}
+  .rolebadge{font-size:12px;padding:4px 10px}
+  .top .uname{display:none}
+}
+@media print{
+  .app,.login,.toasts,.no-print{display:none!important}
+  .backdrop{position:static;background:none;padding:0;display:block}
+  .modal{box-shadow:none;max-height:none;max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="loginPage" class="login">
+  <div class="hero">
+    <div class="brand"><div class="logo">🏨</div>Grand Nusantara Hotel</div>
+    <div>
+      <h2>Sistem Informasi Perhotelan</h2>
+      <p>Prototipe pengujian fitur <b>Login</b> dan <b>Hak Akses Berbasis Peran (RBAC)</b> untuk Tamu, Resepsionis, Housekeeping, dan Manajer.</p>
+      <ul>
+        <li>Validasi input &amp; penanganan kesalahan login</li>
+        <li>Menu dinamis sesuai peran aktif</li>
+        <li>Pemblokiran akses lintas peran (403 – Akses Ditolak)</li>
+      </ul>
+    </div>
+    <small style="color:#8fa6bd">Prototipe uji — data bersifat simulasi &amp; tidak disimpan ke server.</small>
+  </div>
+  <div class="formside">
+    <div class="formbox">
+      <h1>Selamat datang 👋</h1>
+      <p class="sub">Masuk untuk melanjutkan ke sistem.</p>
+      <div id="loginAlert"></div>
+      <form id="loginForm" novalidate autocomplete="off">
+        <div class="field">
+          <label class="lb" for="u">Username / Email</label>
+          <input class="inp" id="u" type="text" placeholder="contoh: tamu@hotel.id" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="lb" for="p">Kata Sandi</label>
+          <div class="pwwrap">
+            <input class="inp" id="p" type="password" placeholder="Masukkan kata sandi" autocomplete="off">
+            <button type="button" class="eye" id="eyeBtn" aria-label="Tampilkan kata sandi" title="Tampilkan / sembunyikan kata sandi">
+              <svg id="eyeOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeOff" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn block" type="submit">Masuk / Login</button>
+      </form>
+
+      <div class="demo-title">Akun Demo (klik untuk mengisi otomatis)</div>
+      <div class="demos" id="demos"></div>
+      <div class="chips">
+        <button type="button" class="chip" onclick="testEmpty()">Uji: form kosong</button>
+        <button type="button" class="chip" onclick="testWrongPw()">Uji: kata sandi salah</button>
+        <button type="button" class="chip" onclick="testWrongUser()">Uji: pengguna tidak terdaftar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== APP ===================== -->
+<div id="appPage" class="app hidden">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo" style="width:36px;height:36px;font-size:18px">🏨</div>Grand Nusantara</div>
+    <div class="usercard" id="userCard"></div>
+    <nav class="menu" id="menu"></nav>
+    <div class="spacer"></div>
+    <div class="testbox" id="testBox"></div>
+  </aside>
+  <div class="overlay" id="overlay" onclick="toggleNav(false)"></div>
+  <div class="main">
+    <header class="top">
+      <button class="burger" onclick="toggleNav(true)" aria-label="Buka menu">☰</button>
+      <div class="ttl" id="pageTitle">Beranda</div>
+      <span class="rolebadge" id="roleBadge"></span>
+      <span class="uname" id="uname" style="color:var(--muted);font-size:14px"></span>
+      <button class="btn sec sm" onclick="logout()">⎋ Logout</button>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   DATA DASAR: PERAN, FITUR, AKUN
+   ===================================================================== */
+const ROLES = {
+  tamu:        {label:'Tamu',        color:'#2563eb', icon:'🧳', desc:'Mencari kamar, memesan, dan meminta layanan selama menginap.', features:['FR-1.1','FR-1.2','FR-1.3']},
+  resepsionis: {label:'Resepsionis', color:'#0e9f9a', icon:'🛎️', desc:'Mengelola check-in/out, memantau status kamar, dan menagih.',  features:['FR-2.1','FR-2.2','FR-2.3']},
+  housekeeping:{label:'Housekeeping',color:'#d97706', icon:'🧹', desc:'Membersihkan kamar, memperbarui status, dan melaporkan kerusakan.', features:['FR-3.1','FR-3.2','FR-3.3']},
+  manajer:     {label:'Manajer',     color:'#7c3aed', icon:'📊', desc:'Memantau laporan okupansi, pendapatan, dan kinerja operasional.', features:['FR-4.1','FR-4.2','FR-4.3']}
+};
+const FEATURES = {
+  'FR-1.1':{title:'Cari & Reservasi Kamar',        icon:'🔎', roles:['tamu'],        desc:'Cari kamar tersedia berdasarkan tanggal, jumlah tamu, dan tipe kamar.'},
+  'FR-1.2':{title:'Layanan Kamar & Keluhan',       icon:'🍽️', roles:['tamu'],        desc:'Pesan room service atau sampaikan keluhan selama menginap.'},
+  'FR-1.3':{title:'Detail & Konfirmasi Pemesanan', icon:'✅', roles:['tamu'],        desc:'Tinjau rincian pesanan dan konfirmasi reservasi Anda.'},
+  'FR-2.1':{title:'Proses Check-in & Check-out',   icon:'🔑', roles:['resepsionis'], desc:'Proses kedatangan dan kepulangan tamu.'},
+  'FR-2.2':{title:'Monitor Status Kamar Real-time',icon:'🛏️', roles:['resepsionis'], desc:'Pantau status Kosong, Terisi, dan Sedang Dibersihkan secara langsung.'},
+  'FR-2.3':{title:'Pengelolaan Tagihan & Cetak Faktur', icon:'🧾', roles:['resepsionis'], desc:'Kelola tagihan tamu, tandai pelunasan, dan cetak faktur.'},
+  'FR-3.1':{title:'Daftar Kamar Perlu Dibersihkan',icon:'📋', roles:['housekeeping'],desc:'Daftar kamar berstatus Sedang Dibersihkan yang menunggu penanganan.'},
+  'FR-3.2':{title:'Perbarui Status Kebersihan Kamar',icon:'✨', roles:['housekeeping'],desc:'Ubah status kamar setelah dibersihkan.'},
+  'FR-3.3':{title:'Laporan Kerusakan Fasilitas Kamar',icon:'🛠️', roles:['housekeeping'],desc:'Laporkan fasilitas kamar yang rusak untuk ditindaklanjuti.'},
+  'FR-4.1':{title:'Laporan Pemesanan & Okupansi',  icon:'📈', roles:['manajer'],     desc:'Ringkasan pemesanan dan tingkat hunian hotel.'},
+  'FR-4.2':{title:'Laporan Pendapatan Hotel',      icon:'💰', roles:['manajer'],     desc:'Ringkasan pendapatan kamar dan layanan.'},
+  'FR-4.3':{title:'Laporan Kinerja & Aktivitas Operasional', icon:'🧭', roles:['manajer'], desc:'Pantau aktivitas pengguna, kinerja staf, dan jejak audit akses.'}
+};
+const USERS = {
+  'tamu@hotel.id':        {pass:'Tamu@2026',        role:'tamu',        name:'Tamu Demo'},
+  'resepsionis@hotel.id': {pass:'Resepsionis@2026', role:'resepsionis', name:'Resepsionis Demo'},
+  'housekeeping@hotel.id':{pass:'Housekeeping@2026',role:'housekeeping',name:'Housekeeping Demo'},
+  'manager@hotel.id':     {pass:'Manager@2026',     role:'manajer',     name:'Manajer Demo'}
+};
+const RT = {
+  Standard:{price:450000, cap:2, fac:'AC · TV · WiFi · 1 Queen Bed'},
+  Deluxe:  {price:750000, cap:3, fac:'AC · Smart TV · Balkon · Bathtub'},
+  Suite:   {price:1500000,cap:4, fac:'Ruang Tamu · Smart TV · Minibar · Bathtub'}
+};
+const MENU_RS = [
+  {name:'Nasi Goreng Spesial',price:55000},{name:'Club Sandwich',price:65000},{name:'Soto Ayam',price:45000},
+  {name:'Air Mineral (2 btl)',price:15000},{name:'Jus Jeruk Segar',price:30000},{name:'Kopi Susu',price:28000}
+];
+
+/* =====================================================================
+   UTIL
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+const pad = n => String(n).padStart(2,'0');
+const iso = off => {const d=new Date(); d.setDate(d.getDate()+off); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const nights = (a,b) => Math.max(1, Math.round((new Date(b)-new Date(a))/864e5));
+const nowT = () => {const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());};
+const fdate = s => new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+const fdt = d => d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const BADGE = {Kosong:'b-ok',Terisi:'b-info','Sedang Dibersihkan':'b-warn',Dipesan:'b-gray','Check-in':'b-info','Check-out':'b-ok',Lunas:'b-ok','Belum Lunas':'b-warn',Diterima:'b-info',Dilaporkan:'b-warn'};
+const badge = s => `<span class="badge ${BADGE[s]||'b-gray'}">${esc(s)}</span>`;
+const roomCls = s => s==='Sedang Dibersihkan' ? 'Dibersihkan' : s;
+
+function toast(msg,type='info'){
+  const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg;
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(),4200);
+}
+function openModal(html){
+  $('#modalRoot').innerHTML=`<div class="backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+}
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+
+/* =====================================================================
+   STATE (simulasi, di memori)
+   ===================================================================== */
+const rooms = [];
+[['Standard',[101,102,103,104]],['Deluxe',[201,202,203,204]],['Suite',[301,302,303,304]]]
+  .forEach(([t,l])=>l.forEach(n=>rooms.push({no:String(n),type:t,status:'Kosong',since:'08:00:00'})));
+const room = no => rooms.find(r=>r.no===no);
+const setRoom = (no,st) => {const r=room(no); r.status=st; r.since=nowT();};
+['102','201','203','301'].forEach(n=>setRoom(n,'Terisi'));
+['103','204','304'].forEach(n=>setRoom(n,'Sedang Dibersihkan'));
+
+let resSeq = 1008;
+const reservations = [
+  {id:'RSV-1001',guest:'Budi Santoso', room:'102',in:iso(-1),out:iso(2), status:'Check-in', owner:null,services:[{name:'Room Service: Nasi Goreng Spesial',amount:55000}],paid:false},
+  {id:'RSV-1002',guest:'Sari Dewi',    room:'203',in:iso(-2),out:iso(1), status:'Check-in', owner:null,services:[],paid:false},
+  {id:'RSV-1003',guest:'Andi Wijaya',  room:'301',in:iso(0), out:iso(3), status:'Check-in', owner:null,services:[{name:'Room Service: Club Sandwich',amount:65000}],paid:false},
+  {id:'RSV-1004',guest:'Maya Lestari', room:'104',in:iso(0), out:iso(1), status:'Dipesan',  owner:null,services:[],paid:false},
+  {id:'RSV-1005',guest:'Rudi Hartono', room:'202',in:iso(1), out:iso(3), status:'Dipesan',  owner:null,services:[],paid:false},
+  {id:'RSV-1006',guest:'Dina Pratiwi', room:'204',in:iso(-3),out:iso(0), status:'Check-out',owner:null,services:[],paid:true},
+  {id:'RSV-1007',guest:'Hendra Gunawan',room:'201',in:iso(-1),out:iso(2),status:'Check-in', owner:null,services:[],paid:false},
+  {id:'RSV-1008x',guest:'Lina Marlina',room:'103',in:iso(-2),out:iso(0), status:'Check-out',owner:null,services:[],paid:true},
+  {id:'RSV-1009x',guest:'Tono Prasetyo',room:'304',in:iso(-4),out:iso(0),status:'Check-out',owner:null,services:[{name:'Room Service: Jus Jeruk Segar',amount:30000}],paid:false}
+];
+const requests = [];   // permintaan layanan & keluhan tamu
+const damages  = [];   // laporan kerusakan
+const logs = [];       // jejak audit
+let session = null, live = null, curId = 'home';
+
+function log(type, detail, who){
+  logs.unshift({t:new Date(), type, detail, user: who ?? (session?session.email:'-'), role: session?session.role:'-'});
+}
+// seed log historis
+[[240,'LOGIN','Berhasil masuk','resepsionis@hotel.id','resepsionis'],[225,'CHECKIN','RSV-1003 check-in ke kamar 301','resepsionis@hotel.id','resepsionis'],
+ [190,'LOGIN','Berhasil masuk','housekeeping@hotel.id','housekeeping'],[170,'KAMAR_BERSIH','Kamar 302 ditandai Kosong','housekeeping@hotel.id','housekeeping'],
+ [120,'LOGIN_GAGAL','Kredensial tidak valid','anonim@hotel.id','-'],[90,'RESERVASI','RSV-1004 dibuat','tamu@hotel.id','tamu']]
+ .forEach(([m,type,detail,user,role])=>logs.push({t:new Date(Date.now()-m*60000),type,detail,user,role}));
+logs.sort((a,b)=>b.t-a.t);
+
+const can = id => !!session && ROLES[session.role].features.includes(id);
+
+/* =====================================================================
+   LOGIN
+   ===================================================================== */
+$('#demos').innerHTML = Object.entries(USERS).map(([em,u])=>`
+  <button type="button" class="demo" style="--c:${ROLES[u.role].color}" onclick="fill('${em}')">
+    <b>${ROLES[u.role].icon} ${ROLES[u.role].label}</b>
+    <code>${em}</code><code>${u.pass}</code>
+    <small>Klik untuk mengisi form</small>
+  </button>`).join('');
+
+function showAlert(type,msg){
+  const ic={warn:'⚠️',err:'⛔',ok:'✅',info:'ℹ️'}[type];
+  $('#loginAlert').innerHTML=`<div class="alert ${type}" role="alert"><span>${ic}</span><div>${esc(msg)}</div></div>`;
+}
+function clearLoginState(){ $('#loginAlert').innerHTML=''; $('#u').classList.remove('invalid'); $('#p').classList.remove('invalid'); }
+function fill(em){ $('#u').value=em; $('#p').value=USERS[em].pass; clearLoginState(); }
+function testEmpty(){ $('#u').value=''; $('#p').value=''; clearLoginState(); $('#loginForm').requestSubmit(); }
+function testWrongPw(){ $('#u').value='tamu@hotel.id'; $('#p').value='SalahBanget123'; clearLoginState(); $('#loginForm').requestSubmit(); }
+function testWrongUser(){ $('#u').value='tidakada@hotel.id'; $('#p').value='Tamu@2026'; clearLoginState(); $('#loginForm').requestSubmit(); }
+
+$('#eyeBtn').addEventListener('click',()=>{
+  const p=$('#p'), show=p.type==='password';
+  p.type=show?'text':'password';
+  $('#eyeOn').classList.toggle('hidden',show); $('#eyeOff').classList.toggle('hidden',!show);
+  $('#eyeBtn').setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+});
+['u','p'].forEach(id=>$('#'+id).addEventListener('input',()=>$('#'+id).classList.remove('invalid')));
+
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault(); clearLoginState();
+  const id=$('#u').value.trim().toLowerCase(), pw=$('#p').value;
+  if(!id || !pw){
+    if(!id) $('#u').classList.add('invalid');
+    if(!pw) $('#p').classList.add('invalid');
+    showAlert('warn','Username/email dan kata sandi wajib diisi.');
+    log('LOGIN_GAGAL','Field kosong ('+(!id&&!pw?'username & sandi':!id?'username':'sandi')+')', id||'(kosong)');
+    return;
+  }
+  const key=Object.keys(USERS).find(k=>k===id || k.split('@')[0]===id);
+  if(!key || USERS[key].pass!==pw){
+    $('#p').value=''; $('#p').focus();
+    showAlert('err','Kredensial tidak valid. Periksa kembali username atau kata sandi Anda.');
+    log('LOGIN_GAGAL','Kredensial tidak valid', id);
+    return;
+  }
+  session={email:key,name:USERS[key].name,role:USERS[key].role};
+  try{sessionStorage.setItem('sih_session',key);}catch(_){}
+  log('LOGIN','Berhasil masuk');
+  enterApp(true);
+});
+
+function enterApp(fresh){
+  $('#loginPage').classList.add('hidden'); $('#appPage').classList.remove('hidden');
+  const R=ROLES[session.role];
+  $('#userCard').style.setProperty('--c',R.color);
+  $('#userCard').innerHTML=`<small>Masuk sebagai</small><b>${R.icon} ${esc(session.name)}</b><small>${esc(session.email)}</small>`;
+  $('#roleBadge').style.setProperty('--c',R.color);
+  $('#roleBadge').textContent='Peran aktif: '+R.label;
+  $('#uname').textContent=session.email;
+  buildMenu(); buildTestBox();
+  if(fresh){ if(location.hash==='#/home') route(); else location.hash='#/home'; } else route();
+}
+function logout(){
+  log('LOGOUT','Keluar dari sistem');
+  clearInterval(live); session=null; closeModal();
+  try{sessionStorage.removeItem('sih_session');}catch(_){}
+  history.replaceState(null,'',location.pathname+location.search);
+  $('#appPage').classList.add('hidden'); $('#loginPage').classList.remove('hidden');
+  $('#u').value=''; $('#p').value=''; clearLoginState();
+  showAlert('ok','Anda telah keluar dari sistem.');
+  toggleNav(false);
+}
+
+/* =====================================================================
+   SIDEBAR, ROUTER, GUARD
+   ===================================================================== */
+function toggleNav(open){ $('#side').classList.toggle('open',open); $('#overlay').classList.toggle('show',open); }
+function buildMenu(){
+  const R=ROLES[session.role];
+  $('#menu').innerHTML=`<div class="sect">Menu Utama</div>
+   <button class="mi" data-id="home" onclick="navigate('home')">🏠 Beranda</button>
+   <div class="sect">Fitur ${esc(R.label)}</div>`+
+   R.features.map(id=>`<button class="mi" data-id="${id}" onclick="navigate('${id}')"><span>${FEATURES[id].icon}</span><span>${esc(FEATURES[id].title)}</span><span class="fr">${id}</span></button>`).join('');
+}
+function buildTestBox(){
+  const q = session.role==='manajer' ? 'FR-2.1' : 'FR-4.2';
+  const opts = Object.entries(FEATURES).filter(([id])=>!can(id))
+    .map(([id,f])=>`<option value="${id}">${id} · ${esc(f.title)} (${ROLES[f.roles[0]].label})</option>`).join('');
+  $('#testBox').innerHTML=`<h4>🚫 Simulasi Uji Akses</h4>
+    <button class="btn danger sm" style="width:100%" onclick="navigate('${q}')">Uji: ${esc(FEATURES[q].title)} (${q})</button>
+    <select id="testSel" aria-label="Pilih fitur terlarang">${opts}</select>
+    <button class="btn sec sm" style="width:100%" onclick="navigate($('#testSel').value)">Coba Akses Fitur Terpilih</button>
+    <p>Atau ubah URL secara manual, mis. <code>#/FR-4.2</code></p>`;
+}
+function navigate(id){ const h='#/'+id; toggleNav(false); if(location.hash===h) route(); else location.hash=h; }
+window.addEventListener('hashchange',()=>{ if(session) route(); });
+
+function setActive(id){ document.querySelectorAll('.mi').forEach(b=>b.classList.toggle('active',b.dataset.id===id)); }
+function pageHead(id){ const f=FEATURES[id]; return `<div class="phead"><span class="frtag">${id}</span><h1>${f.icon} ${esc(f.title)}</h1><p>${esc(f.desc)}</p></div>`; }
+
+function route(){
+  clearInterval(live); live=null; closeModal();
+  if(!session) return;
+  const id=location.hash.replace(/^#\/?/,'')||'home';
+  curId=id;
+  let html, title;
+  if(id==='home'){ html=homeView(); title='Beranda'; setActive('home'); log('NAVIGASI','Membuka Beranda'); }
+  else if(!FEATURES[id]){ html=`<div class="card empty"><h2>404</h2><p>Halaman tidak ditemukan.</p><br><button class="btn" onclick="navigate('home')">Ke Beranda</button></div>`; title='Tidak ditemukan'; setActive(''); }
+  else if(!can(id)){
+    log('AKSES_DITOLAK',`Mencoba membuka ${id} (${FEATURES[id].title})`);
+    toast(`403 – Akses ditolak: peran ${ROLES[session.role].label} tidak boleh membuka ${id}.`,'err');
+    html=forbiddenView(id); title='403 – Akses Ditolak'; setActive('');
+  } else {
+    log('NAVIGASI',`Membuka ${id} (${FEATURES[id].title})`);
+    html=VIEWS[id](); title=id+' · '+FEATURES[id].title; setActive(id);
+    if(id==='FR-2.2') live=setInterval(()=>{const w=$('#liveWrap'); if(w) w.innerHTML=roomMonitor();},3000);
+  }
+  $('#pageTitle').textContent=title;
+  $('#view').innerHTML=html; window.scrollTo(0,0);
+}
+
+function forbiddenView(id){
+  const f=FEATURES[id], R=ROLES[session.role];
+  return `<div class="card denied">
+    <div class="code">403</div><h2>⛔ Akses Ditolak</h2>
+    <p class="lead">Anda tidak memiliki hak akses untuk fitur ini.</p>
+    <div class="kv">
+      <div><span>Fitur diminta</span><b>${id} · ${esc(f.title)}</b></div>
+      <div><span>Peran aktif Anda</span><b>${esc(R.label)}</b></div>
+      <div><span>Peran yang diizinkan</span><b>${f.roles.map(r=>ROLES[r].label).join(', ')}</b></div>
+      <div><span>Waktu kejadian</span><b>${fdt(new Date())}</b></div>
+    </div>
+    <button class="btn" onclick="navigate('home')">← Kembali ke Beranda</button>
+    <p style="margin-top:14px;font-size:12px;color:var(--muted)">Kejadian ini dicatat pada log audit (terlihat di FR-4.3 oleh Manajer).</p>
+  </div>`;
+}
+
+function homeView(){
+  const R=ROLES[session.role];
+  const cards=R.features.map(id=>`<button class="fcard" onclick="navigate('${id}')"><span class="ic">${FEATURES[id].icon}</span><div><b>${esc(FEATURES[id].title)}</b><br><small>${id} · ${esc(FEATURES[id].desc)}</small></div></button>`).join('');
+  const ids=Object.keys(FEATURES);
+  const matrix=`<div class="tw"><table><thead><tr><th>Fitur</th>${Object.entries(ROLES).map(([k,r])=>`<th style="text-align:center;${k===session.role?'background:'+r.color+';color:#fff':''}">${r.label}</th>`).join('')}</tr></thead><tbody>`+
+    ids.map(id=>`<tr><td><b>${id}</b> ${esc(FEATURES[id].title)}</td>`+Object.keys(ROLES).map(k=>{const ok=ROLES[k].features.includes(id);return `<td style="text-align:center;${k===session.role?'background:#f8fafc':''}">${ok?'<span class="badge b-ok">✔ Boleh</span>':'<span class="badge b-err">✖ Ditolak</span>'}</td>`}).join('')+'</tr>').join('')+`</tbody></table></div>`;
+  return `<div class="phead"><h1>Selamat datang, ${esc(session.name)} ${R.icon}</h1><p>${esc(R.desc)}</p></div>
+    <div class="alert ok"><span>✅</span><div>Login berhasil. Peran aktif: <b>${esc(R.label)}</b> — hanya ${R.features.length} fitur di bawah yang dapat diakses.</div></div>
+    <div class="grid g3" style="margin-bottom:20px">${cards}</div>
+    <div class="card"><h3>Matriks Hak Akses (RBAC)</h3>${matrix}</div>`;
+}
+
+/* =====================================================================
+   VIEWS PER FITUR
+   ===================================================================== */
+const VIEWS = {};
+function invoiceOf(r){
+  const rm=room(r.room), n=nights(r.in,r.out), rate=RT[rm.type].price;
+  const roomTotal=n*rate, svc=r.services.reduce((a,s)=>a+s.amount,0), sub=roomTotal+svc, tax=Math.round(sub*0.11);
+  return {n,rate,roomTotal,svc,sub,tax,total:sub+tax,type:rm.type};
+}
+
+/* ---------- FR-1.1 Cari & Reservasi ---------- */
+let S={in:iso(0),out:iso(2),guests:2,type:'Semua',done:false,err:''};
+let draft=null, lastBooking=null;
+const overlaps=(no,a,b)=>reservations.some(r=>r.room===no&&r.status!=='Check-out'&&r.in<b&&a<r.out);
+function availableRooms(){
+  return rooms.filter(r=>(S.type==='Semua'||r.type===S.type)&&RT[r.type].cap>=S.guests&&!overlaps(r.no,S.in,S.out)&&!(S.in===iso(0)&&r.status!=='Kosong'));
+}
+VIEWS['FR-1.1']=()=>{
+  let results='';
+  if(S.done&&!S.err){
+    const a=availableRooms(), n=nights(S.in,S.out);
+    results=a.length?`<div class="grid g3">`+a.map(r=>`<div class="roomcard"><div style="display:flex;justify-content:space-between"><b>Kamar ${r.no}</b><span class="badge b-ok">Tersedia</span></div><small style="color:var(--muted)">${r.type} · maks ${RT[r.type].cap} tamu</small><small>${RT[r.type].fac}</small><div class="pr">${rp(RT[r.type].price)} <small style="font-weight:400;color:var(--muted)">/ malam</small></div><small>${n} malam = <b>${rp(n*RT[r.type].price)}</b></small><button class="btn sm" onclick="bookRoom('${r.no}')">Pesan Kamar</button></div>`).join('')+`</div>`
+      :`<div class="card empty">Tidak ada kamar tersedia untuk kriteria tersebut.</div>`;
+  }
+  return pageHead('FR-1.1')+`<div class="card"><h3>Kriteria Pencarian</h3>
+    ${S.err?`<div class="alert warn"><span>⚠️</span><div>${esc(S.err)}</div></div>`:''}
+    <div class="row c4">
+      <div><label class="lb">Check-in</label><input class="inp" type="date" id="sIn" value="${S.in}" min="${iso(0)}"></div>
+      <div><label class="lb">Check-out</label><input class="inp" type="date" id="sOut" value="${S.out}" min="${iso(1)}"></div>
+      <div><label class="lb">Jumlah Tamu</label><input class="inp" type="number" id="sG" min="1" max="4" value="${S.guests}"></div>
+      <div><label class="lb">Tipe Kamar</label><select class="inp" id="sT">${['Semua','Standard','Deluxe','Suite'].map(t=>`<option ${S.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div><div style="margin-top:14px"><button class="btn" onclick="doSearch()">🔎 Cari Kamar</button></div></div>${results}`;
+};
+function doSearch(){
+  const a=$('#sIn').value,b=$('#sOut').value,g=parseInt($('#sG').value,10),t=$('#sT').value;
+  S={in:a,out:b,guests:g||1,type:t,done:true,err:''};
+  if(!a||!b) S.err='Tanggal check-in dan check-out wajib diisi.';
+  else if(a<iso(0)) S.err='Tanggal check-in tidak boleh sebelum hari ini.';
+  else if(b<=a) S.err='Tanggal check-out harus setelah tanggal check-in.';
+  else if(!g||g<1||g>4) S.err='Jumlah tamu harus 1–4 orang.';
+  $('#view').innerHTML=VIEWS['FR-1.1']();
+}
+function bookRoom(no){
+  draft={room:no,in:S.in,out:S.out,guests:S.guests}; lastBooking=null;
+  log('RESERVASI_DRAFT',`Memilih kamar ${no}`); navigate('FR-1.3');
+}
+
+/* ---------- FR-1.3 Detail & Konfirmasi ---------- */
+VIEWS['FR-1.3']=()=>{
+  let top='';
+  if(lastBooking){
+    top=`<div class="alert ok"><span>🎉</span><div><b>Pemesanan terkonfirmasi!</b> Kode booking Anda: <b>${lastBooking.id}</b> — Kamar ${lastBooking.room}, ${fdate(lastBooking.in)} s.d. ${fdate(lastBooking.out)}.</div></div>`;
+  }
+  if(draft){
+    const rm=room(draft.room), n=nights(draft.in,draft.out), tot=n*RT[rm.type].price, tax=Math.round(tot*.11);
+    top+=`<div class="grid g2"><div class="card"><h3>Detail Pemesanan</h3>
+      <div class="kv" style="max-width:none;background:#f8fafc;border-color:var(--line)">
+        <div><span>Kamar</span><b>${rm.no} · ${rm.type}</b></div><div><span>Check-in</span><b>${fdate(draft.in)}</b></div>
+        <div><span>Check-out</span><b>${fdate(draft.out)}</b></div><div><span>Durasi</span><b>${n} malam</b></div>
+        <div><span>Jumlah tamu</span><b>${draft.guests}</b></div><div><span>Harga kamar</span><b>${rp(tot)}</b></div>
+        <div><span>PPN 11%</span><b>${rp(tax)}</b></div><div><span>Total</span><b style="color:var(--navy);font-size:17px">${rp(tot+tax)}</b></div></div></div>
+      <div class="card"><h3>Data Pemesan</h3>
+        <div id="bkErr"></div>
+        <div class="field"><label class="lb">Nama Lengkap *</label><input class="inp" id="bkName" value="${esc(session.name)}"></div>
+        <div class="field"><label class="lb">Metode Pembayaran</label><select class="inp" id="bkPay"><option>Bayar di Hotel</option><option>Transfer Bank</option><option>Kartu Kredit</option></select></div>
+        <div class="field"><label class="lb">Permintaan Khusus</label><textarea class="inp" id="bkNote" placeholder="Opsional"></textarea></div>
+        <button class="btn" onclick="confirmBooking()">✅ Konfirmasi Pemesanan</button></div></div>`;
+  } else if(!lastBooking){
+    top+=`<div class="card empty">Belum ada kamar yang dipilih.<br><br><button class="btn" onclick="navigate('FR-1.1')">Cari & Reservasi Kamar</button></div>`;
+  }
+  const mine=reservations.filter(r=>r.owner===session.email);
+  const tbl=`<div class="card"><h3>Pemesanan Saya</h3>`+(mine.length?`<div class="tw"><table><thead><tr><th>Kode</th><th>Kamar</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead><tbody>${mine.map(r=>`<tr><td><b>${r.id}</b></td><td>${r.room}</td><td>${fdate(r.in)}</td><td>${fdate(r.out)}</td><td>${badge(r.status)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Belum ada pemesanan.</div>`)+`</div>`;
+  return pageHead('FR-1.3')+top+tbl;
+};
+function confirmBooking(){
+  const name=$('#bkName').value.trim();
+  if(!name){ $('#bkErr').innerHTML='<div class="alert warn"><span>⚠️</span><div>Nama lengkap wajib diisi.</div></div>'; return; }
+  if(overlaps(draft.room,draft.in,draft.out)){ $('#bkErr').innerHTML='<div class="alert err"><span>⛔</span><div>Maaf, kamar sudah tidak tersedia.</div></div>'; return; }
+  const r={id:'RSV-'+(resSeq++),guest:name,room:draft.room,in:draft.in,out:draft.out,status:'Dipesan',owner:session.email,services:[],paid:false};
+  reservations.push(r); lastBooking=r; draft=null;
+  log('RESERVASI',`${r.id} dibuat untuk kamar ${r.room}`); toast('Pemesanan berhasil dikonfirmasi: '+r.id,'ok');
+  $('#view').innerHTML=VIEWS['FR-1.3']();
+}
+
+/* ---------- FR-1.2 Layanan Kamar & Keluhan ---------- */
+let rsTab='order', rsCart={}, rsRoom='';
+VIEWS['FR-1.2']=()=>{
+  const occ=rooms.filter(r=>r.status==='Terisi');
+  if(!rsRoom||!occ.find(r=>r.no===rsRoom)) rsRoom=occ[0]?occ[0].no:'';
+  const roomSel=`<select class="inp" id="rsRoom" onchange="rsRoom=this.value">${occ.map(r=>`<option ${r.no===rsRoom?'selected':''}>${r.no}</option>`).join('')}</select>`;
+  let body='';
+  if(rsTab==='order'){
+    const total=MENU_RS.reduce((a,m,i)=>a+(rsCart[i]||0)*m.price,0);
+    body=`<div class="card"><h3>Menu Room Service</h3><div id="rsErr"></div>
+      <div class="tw"><table><thead><tr><th>Menu</th><th class="num">Harga</th><th>Jumlah</th></tr></thead><tbody>${MENU_RS.map((m,i)=>`<tr><td>${esc(m.name)}</td><td class="num">${rp(m.price)}</td><td><span class="stepper"><button onclick="rsQty(${i},-1)">−</button><b>${rsCart[i]||0}</b><button onclick="rsQty(${i},1)">+</button></span></td></tr>`).join('')}</tbody></table></div>
+      <div class="row c2" style="margin-top:14px;align-items:end"><div><label class="lb">Kamar Anda</label>${roomSel}</div><div style="text-align:right"><small style="color:var(--muted)">Total pesanan</small><div style="font-size:22px;font-weight:800;color:var(--navy)">${rp(total)}</div></div></div>
+      <div style="margin-top:12px"><button class="btn" onclick="placeOrder()">🍽️ Pesan Sekarang</button></div></div>`;
+  } else {
+    body=`<div class="card"><h3>Sampaikan Keluhan</h3><div id="rsErr"></div>
+      <div class="row c3"><div class="field"><label class="lb">Kamar</label>${roomSel}</div>
+      <div class="field"><label class="lb">Kategori</label><select class="inp" id="cmCat"><option>Kebersihan</option><option>Fasilitas Rusak</option><option>Kebisingan</option><option>Layanan Staf</option><option>Lainnya</option></select></div>
+      <div class="field"><label class="lb">Prioritas</label><select class="inp" id="cmPri"><option>Normal</option><option>Mendesak</option></select></div></div>
+      <div class="field"><label class="lb">Deskripsi Keluhan *</label><textarea class="inp" id="cmDesc" placeholder="Jelaskan keluhan Anda..."></textarea></div>
+      <button class="btn" onclick="submitComplaint()">📨 Kirim Keluhan</button></div>`;
+  }
+  const mine=requests.filter(q=>q.by===session.email);
+  const hist=`<div class="card"><h3>Riwayat Permintaan Saya</h3>`+(mine.length?`<div class="tw"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Kamar</th><th>Rincian</th><th>Status</th></tr></thead><tbody>${mine.map(q=>`<tr><td>${q.time}</td><td>${q.type}</td><td>${q.room}</td><td>${esc(q.detail)}</td><td>${badge(q.status)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Belum ada permintaan.</div>`)+`</div>`;
+  return pageHead('FR-1.2')+`<div class="tabs"><button class="tab ${rsTab==='order'?'on':''}" onclick="rsTab='order';$('#view').innerHTML=VIEWS['FR-1.2']()">🍽️ Room Service</button><button class="tab ${rsTab==='complaint'?'on':''}" onclick="rsTab='complaint';$('#view').innerHTML=VIEWS['FR-1.2']()">📢 Keluhan</button></div>`+body+hist;
+};
+function rsQty(i,d){ rsCart[i]=Math.max(0,(rsCart[i]||0)+d); $('#view').innerHTML=VIEWS['FR-1.2'](); }
+function placeOrder(){
+  const items=MENU_RS.map((m,i)=>({m,q:rsCart[i]||0})).filter(x=>x.q>0);
+  if(!rsRoom){ $('#rsErr').innerHTML='<div class="alert warn"><span>⚠️</span><div>Tidak ada kamar terisi. Minta resepsionis melakukan check-in terlebih dahulu.</div></div>'; return; }
+  if(!items.length){ $('#rsErr').innerHTML='<div class="alert warn"><span>⚠️</span><div>Pilih minimal satu menu.</div></div>'; return; }
+  const detail=items.map(x=>x.q+'× '+x.m.name).join(', '), amount=items.reduce((a,x)=>a+x.q*x.m.price,0);
+  requests.unshift({type:'Room Service',room:rsRoom,detail,status:'Diterima',time:nowT(),by:session.email});
+  const rsv=reservations.find(r=>r.room===rsRoom&&r.status==='Check-in');
+  if(rsv) rsv.services.push({name:'Room Service: '+detail,amount});
+  rsCart={}; log('ROOM_SERVICE',`Kamar ${rsRoom}: ${detail}`); toast('Pesanan room service diterima.','ok');
+  $('#view').innerHTML=VIEWS['FR-1.2']();
+}
+function submitComplaint(){
+  const d=$('#cmDesc').value.trim();
+  if(!d){ $('#cmDesc').classList.add('invalid'); $('#rsErr').innerHTML='<div class="alert warn"><span>⚠️</span><div>Deskripsi keluhan wajib diisi.</div></div>'; return; }
+  requests.unshift({type:'Keluhan',room:rsRoom,detail:`[${$('#cmCat').value}/${$('#cmPri').value}] ${d}`,status:'Diterima',time:nowT(),by:session.email});
+  log('KELUHAN',`Kamar ${rsRoom}: ${$('#cmCat').value}`); toast('Keluhan terkirim. Terima kasih.','ok');
+  $('#view').innerHTML=VIEWS['FR-1.2']();
+}
+
+/* ---------- FR-2.1 Check-in & Check-out ---------- */
+let rf={q:'',st:'Semua'};
+function resRows(){
+  const q=rf.q.toLowerCase();
+  const list=reservations.filter(r=>(rf.st==='Semua'||r.status===rf.st)&&(!q||(r.guest+r.id+r.room).toLowerCase().includes(q)));
+  if(!list.length) return `<tr><td colspan="7" class="empty">Tidak ada data.</td></tr>`;
+  return list.map(r=>`<tr><td><b>${r.id.replace('x','')}</b></td><td>${esc(r.guest)}</td><td>${r.room} <small style="color:var(--muted)">${room(r.room).type}</small></td><td>${fdate(r.in)}</td><td>${fdate(r.out)}</td><td>${badge(r.status)}</td><td>${
+    r.status==='Dipesan'?`<button class="btn sm" onclick="checkIn('${r.id}')">Check-in</button>`:
+    r.status==='Check-in'?`<button class="btn sm gold" onclick="checkOut('${r.id}')">Check-out</button>`:'<small style="color:var(--muted)">Selesai</small>'}</td></tr>`).join('');
+}
+VIEWS['FR-2.1']=()=>pageHead('FR-2.1')+`<div class="card"><div class="row c3" style="margin-bottom:14px">
+  <div><label class="lb">Cari tamu / kode / kamar</label><input class="inp" id="rq" value="${esc(rf.q)}" oninput="resFilter()" placeholder="mis. Budi atau 102"></div>
+  <div><label class="lb">Status</label><select class="inp" id="rs" onchange="resFilter()">${['Semua','Dipesan','Check-in','Check-out'].map(s=>`<option ${rf.st===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+  <div class="tw"><table><thead><tr><th>Kode</th><th>Tamu</th><th>Kamar</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="resTable">${resRows()}</tbody></table></div></div>`;
+function resFilter(){ rf.q=$('#rq').value; rf.st=$('#rs').value; $('#resTable').innerHTML=resRows(); }
+function checkIn(id){
+  const r=reservations.find(x=>x.id===id), rm=room(r.room);
+  if(rm.status!=='Kosong'){ toast(`Kamar ${rm.no} belum siap (status: ${rm.status}).`,'warn'); return; }
+  r.status='Check-in'; setRoom(r.room,'Terisi'); log('CHECKIN',`${id} check-in ke kamar ${r.room}`);
+  toast(`Check-in berhasil: ${r.guest} → kamar ${r.room}.`,'ok'); resFilter();
+}
+function checkOut(id){
+  const r=reservations.find(x=>x.id===id);
+  r.status='Check-out'; setRoom(r.room,'Sedang Dibersihkan'); log('CHECKOUT',`${id} check-out dari kamar ${r.room}`);
+  toast(`Check-out berhasil. Kamar ${r.room} → Sedang Dibersihkan. Tagihan tersedia di FR-2.3.`,'ok'); resFilter();
+}
+
+/* ---------- FR-2.2 Monitor Kamar ---------- */
+function roomMonitor(){
+  const c={Kosong:0,Terisi:0,'Sedang Dibersihkan':0}; rooms.forEach(r=>c[r.status]++);
+  return `<div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><small>Total Kamar</small><b>${rooms.length}</b></div>
+    <div class="kpi"><small>🟢 Kosong</small><b>${c.Kosong}</b></div>
+    <div class="kpi"><small>🔵 Terisi</small><b>${c.Terisi}</b></div>
+    <div class="kpi"><small>🟡 Sedang Dibersihkan</small><b>${c['Sedang Dibersihkan']}</b></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="live">LIVE · diperbarui ${nowT()}</span><small style="color:var(--muted)">Auto-refresh tiap 3 detik</small></div>
+    <div class="rooms">${rooms.map(r=>`<div class="room ${roomCls(r.status)}"><b>${r.no}</b><small>${r.type}</small>${badge(r.status)}<small>sejak ${r.since}</small></div>`).join('')}</div></div>`;
+}
+VIEWS['FR-2.2']=()=>pageHead('FR-2.2')+`<div id="liveWrap">${roomMonitor()}</div>`;
+
+/* ---------- FR-2.3 Tagihan ---------- */
+VIEWS['FR-2.3']=()=>{
+  const list=reservations.filter(r=>r.status==='Check-in'||r.status==='Check-out');
+  return pageHead('FR-2.3')+`<div class="card"><div class="tw"><table><thead><tr><th>Faktur</th><th>Tamu</th><th>Kamar</th><th class="num">Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${
+    list.map(r=>{const v=invoiceOf(r);return `<tr><td><b>INV-${r.id.replace('RSV-','').replace('x','')}</b></td><td>${esc(r.guest)}</td><td>${r.room}</td><td class="num">${rp(v.total)}</td><td>${badge(r.paid?'Lunas':'Belum Lunas')}</td><td style="white-space:nowrap"><button class="btn sec sm" onclick="viewInv('${r.id}')">🖨️ Lihat / Cetak</button> ${r.paid?'':`<button class="btn sm" onclick="payInv('${r.id}')">Tandai Lunas</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Belum ada tagihan.</td></tr>'}</tbody></table></div></div>`;
+};
+function viewInv(id){
+  const r=reservations.find(x=>x.id===id), v=invoiceOf(r);
+  openModal(`<div class="inv"><h2>🏨 Grand Nusantara Hotel</h2><div style="color:var(--muted);font-size:13px">FAKTUR / INVOICE</div>
+   <div class="meta"><div>No: <b>INV-${id.replace('RSV-','').replace('x','')}</b><br>Tamu: <b>${esc(r.guest)}</b><br>Kamar: <b>${r.room} (${v.type})</b></div><div>Tanggal: <b>${fdate(iso(0))}</b><br>Menginap: <b>${fdate(r.in)} – ${fdate(r.out)}</b><br>Status: ${badge(r.paid?'Lunas':'Belum Lunas')}</div></div>
+   <div class="tw"><table><thead><tr><th>Deskripsi</th><th class="num">Jumlah</th></tr></thead><tbody>
+   <tr><td>Kamar ${v.type}: ${v.n} malam × ${rp(v.rate)}</td><td class="num">${rp(v.roomTotal)}</td></tr>
+   ${r.services.map(s=>`<tr><td>${esc(s.name)}</td><td class="num">${rp(s.amount)}</td></tr>`).join('')}
+   <tr><td>Subtotal</td><td class="num">${rp(v.sub)}</td></tr><tr><td>PPN 11%</td><td class="num">${rp(v.tax)}</td></tr>
+   <tr class="tot"><td>TOTAL</td><td class="num">${rp(v.total)}</td></tr></tbody></table></div>
+   <div class="no-print" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn sec" onclick="closeModal()">Tutup</button><button class="btn" onclick="window.print()">🖨️ Cetak</button></div></div>`);
+  log('FAKTUR',`Melihat faktur ${id}`);
+}
+function payInv(id){ const r=reservations.find(x=>x.id===id); r.paid=true; log('PEMBAYARAN',`${id} ditandai lunas`); toast('Tagihan ditandai lunas.','ok'); $('#view').innerHTML=VIEWS['FR-2.3'](); }
+
+/* ---------- FR-3.1 Daftar kamar perlu dibersihkan ---------- */
+let hkFocus='';
+VIEWS['FR-3.1']=()=>{
+  const l=rooms.filter(r=>r.status==='Sedang Dibersihkan');
+  return pageHead('FR-3.1')+(l.length?`<div class="grid g3">`+l.map(r=>{
+    const co=reservations.find(x=>x.room===r.no&&x.status==='Check-out');
+    return `<div class="roomcard" style="border-left:5px solid #f59e0b"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">Kamar ${r.no}</b>${co?'<span class="badge b-err">Prioritas Tinggi</span>':'<span class="badge b-gray">Rutin</span>'}</div><small style="color:var(--muted)">${r.type}</small><small>${co?'Tamu check-out: '+esc(co.guest):'Pembersihan terjadwal'}</small><small>Masuk daftar: ${r.since}</small><button class="btn sm" onclick="hkFocus='${r.no}';navigate('FR-3.2')">Perbarui Status →</button></div>`}).join('')+`</div>`
+    :`<div class="card empty">🎉 Semua kamar sudah bersih. Tidak ada tugas saat ini.</div>`);
+};
+
+/* ---------- FR-3.2 Perbarui status ---------- */
+VIEWS['FR-3.2']=()=>pageHead('FR-3.2')+`<div class="card"><div class="tw"><table><thead><tr><th>Kamar</th><th>Tipe</th><th>Status Saat Ini</th><th>Aksi</th></tr></thead><tbody>${
+  rooms.map(r=>`<tr class="${r.no===hkFocus?'hl':''}"><td><b>${r.no}</b></td><td>${r.type}</td><td>${badge(r.status)}</td><td>${
+    r.status==='Sedang Dibersihkan'?`<button class="btn sm" onclick="hkSet('${r.no}','Kosong')">✔ Tandai Sudah Bersih</button>`:
+    r.status==='Kosong'?`<button class="btn sec sm" onclick="hkSet('${r.no}','Sedang Dibersihkan')">Tandai Perlu Dibersihkan</button>`:
+    '<small style="color:var(--muted)">Sedang dihuni — tidak dapat diubah</small>'}</td></tr>`).join('')}</tbody></table></div></div>`;
+function hkSet(no,st){
+  setRoom(no,st); hkFocus=no;
+  log(st==='Kosong'?'KAMAR_BERSIH':'KAMAR_KOTOR',`Kamar ${no} → ${st}`);
+  toast(`Kamar ${no} diperbarui: ${st}.`,'ok'); $('#view').innerHTML=VIEWS['FR-3.2']();
+}
+
+/* ---------- FR-3.3 Laporan kerusakan ---------- */
+VIEWS['FR-3.3']=()=>pageHead('FR-3.3')+`<div class="card"><h3>Form Laporan Kerusakan</h3><div id="dmErr"></div>
+  <div class="row c3"><div class="field"><label class="lb">Kamar *</label><select class="inp" id="dmRoom">${rooms.map(r=>`<option>${r.no}</option>`).join('')}</select></div>
+  <div class="field"><label class="lb">Fasilitas *</label><select class="inp" id="dmFac">${['AC','TV','Lampu','Keran / Shower','Pintu / Kunci','WiFi','Perabot','Lainnya'].map(f=>`<option>${f}</option>`).join('')}</select></div>
+  <div class="field"><label class="lb">Tingkat Kerusakan</label><select class="inp" id="dmSev"><option>Ringan</option><option>Sedang</option><option>Berat</option></select></div></div>
+  <div class="field"><label class="lb">Deskripsi *</label><textarea class="inp" id="dmDesc" placeholder="Jelaskan kerusakan yang ditemukan..."></textarea></div>
+  <button class="btn" onclick="submitDamage()">📤 Kirim Laporan</button></div>
+  <div class="card"><h3>Laporan Terkirim</h3>${damages.length?`<div class="tw"><table><thead><tr><th>Waktu</th><th>Kamar</th><th>Fasilitas</th><th>Tingkat</th><th>Deskripsi</th><th>Status</th></tr></thead><tbody>${damages.map(d=>`<tr><td>${d.time}</td><td>${d.room}</td><td>${d.fac}</td><td><span class="badge ${d.sev==='Berat'?'b-err':d.sev==='Sedang'?'b-warn':'b-gray'}">${d.sev}</span></td><td>${esc(d.desc)}</td><td>${badge('Dilaporkan')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada laporan.</div>'}</div>`;
+function submitDamage(){
+  const d=$('#dmDesc').value.trim();
+  if(!d){ $('#dmDesc').classList.add('invalid'); $('#dmErr').innerHTML='<div class="alert warn"><span>⚠️</span><div>Deskripsi kerusakan wajib diisi.</div></div>'; return; }
+  damages.unshift({time:nowT(),room:$('#dmRoom').value,fac:$('#dmFac').value,sev:$('#dmSev').value,desc:d});
+  log('KERUSAKAN',`Kamar ${$('#dmRoom').value}: ${$('#dmFac').value}`); toast('Laporan kerusakan terkirim.','ok');
+  $('#view').innerHTML=VIEWS['FR-3.3']();
+}
+
+/* ---------- Helper grafik ---------- */
+function barChart(vals,labels,fmt){
+  const mx=Math.max(...vals,1);
+  return `<div class="bars">${vals.map((v,i)=>`<div class="bar"><em>${fmt(v)}</em><i class="${i===vals.length-1?'today':''}" style="height:${Math.max(4,v/mx*80)}%"></i></div>`).join('')}</div><div class="barlbl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+}
+const dayLbls=()=>[-6,-5,-4,-3,-2,-1,0].map(o=>{const d=new Date();d.setDate(d.getDate()+o);return o===0?'Hari ini':d.toLocaleDateString('id-ID',{weekday:'short',day:'2-digit'});});
+
+/* ---------- FR-4.1 Pemesanan & Okupansi ---------- */
+VIEWS['FR-4.1']=()=>{
+  const occ=rooms.filter(r=>r.status==='Terisi').length, pct=Math.round(occ/rooms.length*100);
+  const by=s=>reservations.filter(r=>r.status===s).length;
+  const rows=Object.keys(RT).map(t=>{const rr=rooms.filter(r=>r.type===t);const o=rr.filter(r=>r.status==='Terisi').length;return `<tr><td>${t}</td><td class="num">${rr.length}</td><td class="num">${o}</td><td class="num"><b>${Math.round(o/rr.length*100)}%</b></td></tr>`}).join('');
+  return pageHead('FR-4.1')+`<div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><small>Okupansi Saat Ini</small><b>${pct}%</b><span>${occ} dari ${rooms.length} kamar</span></div>
+    <div class="kpi"><small>Total Pemesanan</small><b>${reservations.length}</b><span>semua status</span></div>
+    <div class="kpi"><small>Akan Datang (Dipesan)</small><b>${by('Dipesan')}</b></div>
+    <div class="kpi"><small>Sedang Menginap</small><b>${by('Check-in')}</b></div></div>
+    <div class="grid g2"><div class="card"><h3>Tren Okupansi 7 Hari (%)</h3>${barChart([58,64,71,69,78,83,pct],dayLbls(),v=>v+'%')}</div>
+    <div class="card"><h3>Okupansi per Tipe Kamar</h3><div class="tw"><table><thead><tr><th>Tipe</th><th class="num">Kamar</th><th class="num">Terisi</th><th class="num">Okupansi</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
+    <div class="card"><h3>Daftar Pemesanan</h3><div class="tw"><table><thead><tr><th>Kode</th><th>Tamu</th><th>Kamar</th><th>Menginap</th><th class="num">Malam</th><th>Status</th></tr></thead><tbody>${reservations.map(r=>`<tr><td>${r.id.replace('x','')}</td><td>${esc(r.guest)}</td><td>${r.room}</td><td>${fdate(r.in)} – ${fdate(r.out)}</td><td class="num">${nights(r.in,r.out)}</td><td>${badge(r.status)}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+/* ---------- FR-4.2 Pendapatan ---------- */
+VIEWS['FR-4.2']=()=>{
+  const act=reservations.filter(r=>r.status!=='Dipesan');
+  let kamar=0,svc=0,tax=0,paid=0,unpaid=0;
+  act.forEach(r=>{const v=invoiceOf(r);kamar+=v.roomTotal;svc+=v.svc;tax+=v.tax;(r.paid?paid+=v.total:unpaid+=v.total);});
+  const today=kamar+svc, hist=[14.2e6,15.8e6,17.4e6,16.1e6,19.6e6,21.3e6];
+  const week=hist.reduce((a,b)=>a+b,0)+today;
+  return pageHead('FR-4.2')+`<div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><small>Pendapatan 7 Hari</small><b>${rp(week)}</b></div>
+    <div class="kpi"><small>Pendapatan Kamar (berjalan)</small><b>${rp(kamar)}</b></div>
+    <div class="kpi"><small>Layanan / Room Service</small><b>${rp(svc)}</b></div>
+    <div class="kpi"><small>Piutang (Belum Lunas)</small><b>${rp(unpaid)}</b><span>Lunas: ${rp(paid)}</span></div></div>
+    <div class="grid g2"><div class="card"><h3>Pendapatan Harian (Juta Rp)</h3>${barChart([...hist,today].map(v=>+(v/1e6).toFixed(1)),dayLbls(),v=>v)}</div>
+    <div class="card"><h3>Rincian Pendapatan Berjalan</h3><div class="tw"><table><tbody>
+      <tr><td>Pendapatan kamar</td><td class="num">${rp(kamar)}</td></tr><tr><td>Layanan kamar</td><td class="num">${rp(svc)}</td></tr>
+      <tr><td>PPN 11%</td><td class="num">${rp(tax)}</td></tr><tr><td><b>Total tagihan</b></td><td class="num"><b>${rp(kamar+svc+tax)}</b></td></tr></tbody></table></div></div></div>`;
+};
+
+/* ---------- FR-4.3 Kinerja & Aktivitas ---------- */
+let lf='Semua';
+const LOGB={LOGIN:'b-ok',LOGIN_GAGAL:'b-err',AKSES_DITOLAK:'b-err',LOGOUT:'b-gray'};
+function logRows(){
+  const l=logs.filter(x=>lf==='Semua'||x.type===lf).slice(0,60);
+  return l.length?l.map(x=>`<tr><td style="white-space:nowrap">${fdt(x.t)}</td><td>${esc(x.user)}</td><td>${x.role==='-'?'-':esc(ROLES[x.role]?.label||x.role)}</td><td><span class="badge ${LOGB[x.type]||'b-info'}">${x.type}</span></td><td>${esc(x.detail)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Tidak ada catatan.</td></tr>';
+}
+VIEWS['FR-4.3']=()=>{
+  const c=t=>logs.filter(x=>x.type===t).length;
+  return pageHead('FR-4.3')+`<div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><small>Login Berhasil</small><b>${c('LOGIN')}</b></div>
+    <div class="kpi"><small>Login Gagal</small><b style="color:var(--err)">${c('LOGIN_GAGAL')}</b></div>
+    <div class="kpi"><small>Akses Ditolak (403)</small><b style="color:var(--err)">${c('AKSES_DITOLAK')}</b></div>
+    <div class="kpi"><small>Aksi Operasional</small><b>${c('CHECKIN')+c('CHECKOUT')+c('KAMAR_BERSIH')+c('RESERVASI')+c('ROOM_SERVICE')}</b></div></div>
+  <div class="card"><h3>Kinerja Staf</h3><div class="tw"><table><thead><tr><th>Peran</th><th>Indikator</th><th class="num">Nilai</th></tr></thead><tbody>
+    <tr><td>Resepsionis</td><td>Check-in / check-out diproses</td><td class="num">${c('CHECKIN')+c('CHECKOUT')}</td></tr>
+    <tr><td>Housekeeping</td><td>Kamar selesai dibersihkan</td><td class="num">${c('KAMAR_BERSIH')}</td></tr>
+    <tr><td>Housekeeping</td><td>Laporan kerusakan fasilitas</td><td class="num">${damages.length}</td></tr>
+    <tr><td>Layanan Tamu</td><td>Permintaan & keluhan masuk</td><td class="num">${requests.length}</td></tr></tbody></table></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Jejak Audit & Aktivitas</h3>
+    <select class="inp" style="width:auto" onchange="lf=this.value;$('#logBody').innerHTML=logRows()">${['Semua','LOGIN','LOGIN_GAGAL','AKSES_DITOLAK','LOGOUT','CHECKIN','CHECKOUT','KAMAR_BERSIH','RESERVASI'].map(t=>`<option ${lf===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="tw" style="max-height:420px"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Peran</th><th>Jenis</th><th>Keterangan</th></tr></thead><tbody id="logBody">${logRows()}</tbody></table></div></div>`;
+};
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+(function init(){
+  let k=null; try{k=sessionStorage.getItem('sih_session');}catch(_){}
+  if(k && USERS[k]){ session={email:k,name:USERS[k].name,role:USERS[k].role}; enterApp(false); }
+})();
+</script>
+</body>
+</html>
